@@ -1,11 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react"; // 1. Import useEffect
 import "./Todo.css";
 
 function Todo() {
   const [txt, settxt] = useState("");
-  const [todos, setTodos] = useState([]); 
+  
+  // 2. Initialize state from localStorage
+  const [todos, setTodos] = useState(() => {
+    // Get saved todos from localStorage
+    const savedTodos = localStorage.getItem("todos");
+    // If there are saved todos, parse them back into an array
+    if (savedTodos) {
+      return JSON.parse(savedTodos);
+    } else {
+      // Otherwise, return an empty array
+      return [];
+    }
+  });
+
   const [editIndex, seteditIndex] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // 3. Save state to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos]); // This effect runs only when the 'todos' state changes
 
   // Update state when user types
   const handleInputChange = (e) => {
